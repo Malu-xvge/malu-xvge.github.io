@@ -21,11 +21,11 @@ const APPS = [
     version: '1.5.6',
     versionCode: 18,
     released: '13 Dec 2026',
-    size: '26.3 MB',
+    size: '36.6 MB',
     minAndroid: '7.0',
     price: 'Free',
     apk: 'https://github.com/Malu-xvge/malu-xvge.github.io/releases/download/gamenight-1.5.6/GameNight-1.5.6.apk',
-    sha256: 'F9F38211EEFA902CA0FE82812B39C0D9FD14B169E30F3294D609920C6EA11868',
+    sha256: '8D4908C3A24FB630BB98A40947ACAE334E14DC64A65D1B02BEE637FEA10408EC',
 
     // The APK is attached to a GitHub release, so the download count comes
     // straight from GitHub. All releases with this prefix are added together,
@@ -35,7 +35,7 @@ const APPS = [
     // Same build, running as a web app for iPhone/iPad at /play/.
     iphone: {
       url: 'play/',
-      size: '22 MB',
+      size: '32 MB',
       label: 'Play on iPhone'
     },
 
