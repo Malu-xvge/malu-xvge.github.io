@@ -41,5 +41,6 @@ const UNLOCK_CONFIG = {
   },
 
   // whole game modes that are locked (Quick Challenge and the rest are free)
-  modes: { apa: { tier: 'premium', points: 200 } }
+  // See Beauty (apa) is free for 5 plays, then requires unlock.
+  modes: { apa: { tier: 'premium', points: 200, freePlays: 5 } }
 };

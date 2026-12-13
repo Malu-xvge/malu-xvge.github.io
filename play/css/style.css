@@ -317,6 +317,14 @@ button:disabled { opacity: 0.7; }
 #categoryScreen.cat-few h2 { flex: 0 0 auto; }
 
 /* ===== Category carousel (PS4-style: one card in focus, neighbours waiting) ===== */
+.deck-note {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+  margin: 0.2rem 0 0;
+  opacity: 0.95;
+}
 .deck-carousel {
   --card-w: min(72vw, 330px);
   display: flex;
@@ -548,6 +556,14 @@ button:disabled { opacity: 0.7; }
   aspect-ratio: 1;
   object-fit: contain;
   position: relative;
+}
+.tile-emoji {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: calc(var(--sw) * 0.11);
+  line-height: 1;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
 }
 .home-tiles .deck-title {
   color: #fff;
@@ -838,6 +854,16 @@ button:disabled { opacity: 0.7; }
   border: 2px solid var(--gold);
   border-radius: 14px;
   margin-bottom: 0.8rem;
+}
+.apa-photo-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 12rem;
+  color: var(--cream);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  opacity: 0.8;
 }
 .apa-reveal { margin-top: 0.9rem; text-align: left; }
 .apa-verdict { font-size: 1.1rem; font-weight: 800; }

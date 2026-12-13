@@ -111,7 +111,7 @@ document.getElementById('startApaBtn').addEventListener('click', () => {
     openUnlock({ kind: 'mode', mode: 'apa' });
     return;
   }
-  startApa();
+  showCategoryScreen('apa');
 });
 
 document.querySelectorAll('.backBtn').forEach(btn => {
@@ -223,10 +223,10 @@ const HOWTO_ART = {
 
 const HOWTO = {
   home: { steps: [
-    { t: 'Pick a Game', d: 'Six games to choose from: Trivia, Charades, Dares, Quick Challenge, Ndagi riddles and Apa Ndipati.', art: 'grid6' },
+    { t: 'Pick a Game', d: 'Six games to choose from: Trivia, Charades, Dares, Quick Challenge, Ndagi riddles and See Beauty.', art: 'grid6' },
     { t: 'Choose a Category', d: 'Most games let you pick a category: Malawian culture, the wider world and more.', art: 'cards' },
     { t: 'Play and Score', d: 'Answer, act or perform before time runs out. Right answers can earn you points.', art: 'stopwatch' },
-    { t: 'Earn Points', d: 'Every right answer earns 1 point in Trivia, Ndagi, Quick Challenge and Apa Ndipati. Charades and Dares pay no points, because you judge those yourselves.', art: 'star' },
+    { t: 'Earn Points', d: 'Every right answer earns 1 point in Trivia, Ndagi, Quick Challenge and See Beauty. Charades and Dares pay no points, because you judge those yourselves.', art: 'star' },
     { t: 'Earn or Pass', d: 'A locked category opens when you have earned enough points, and it stays open. If you want everything at once, Settings has passes for a day, a month or longer.', art: 'buyearn' },
     { t: 'Play Together', d: 'GameNight is best with friends. In Trivia, choose a game master to read out the questions. In Charades, pass the phone around so everyone gets a turn.', art: 'people' }
   ]},
@@ -240,14 +240,14 @@ const HOWTO = {
     { t: 'Act and Guess', d: 'Hold the phone to your forehead so friends see the word and you do not. They can act, hint or describe it, but never say the word itself.', art: 'forehead' },
     { t: 'Master the Controls', d: 'Tilt the phone up, or swipe up, when you get it right. Tilt down, or swipe down, to skip. The buttons work too.', art: 'tilt' },
     { t: 'Be Quick', d: 'The clock is ticking! Get as many right as you can before time runs out. You can change the time in Settings.', art: 'stopwatch' },
-    { t: 'Just for Fun', d: 'Charades pays no points, because you mark the answers yourselves. Earn points in Trivia, Ndagi, Quick Challenge and Apa Ndipati.', art: 'star' }
+    { t: 'Just for Fun', d: 'Charades pays no points, because you mark the answers yourselves. Earn points in Trivia, Ndagi, Quick Challenge and See Beauty.', art: 'star' }
   ]},
   dares: { steps: [
     { t: 'Choose a Level', d: 'Vanilla is easy and fun, Mild is a bit bolder, and Spicy goes big. Pick what suits your group.', art: 'cards' },
     { t: 'Take the Dare', d: 'Read the dare out loud and let everyone watch. Be a good sport and have fun with it.', art: 'dares' },
     { t: 'Done or Next', d: 'Tap Done when you have completed it, or Next Dare for a new one. Keep it safe and respect everyone\'s limits.', art: 'people' },
     { t: 'Get Creative', d: 'Failed or skipped a dare? Agree on a punishment before you start and get creative with it. Keep it silly, never hurtful.', art: 'cards' },
-    { t: 'Just for Fun', d: 'Dares pay no points, because you judge them yourselves. Earn points in Trivia, Ndagi, Quick Challenge and Apa Ndipati.', art: 'star' }
+    { t: 'Just for Fun', d: 'Dares pay no points, because you judge them yourselves. Earn points in Trivia, Ndagi, Quick Challenge and See Beauty.', art: 'star' }
   ]},
   ndagi: { steps: [
     { t: 'Choose a Set', d: 'Pick riddles from Malawi, Africa, Europe and Asia, Malawian folktales, or complete Chichewa proverbs in Miyambi.', art: 'cards' },
@@ -486,9 +486,29 @@ function isUnlocked(mode, cat) {
   return isAllUnlocked() || tierOf(mode, cat) === 'free' || getUnlockedList().includes(mode + '::' + cat);
 }
 
+function apaFreePlays() {
+  const m = (UNLOCK_CONFIG.modes || {}).apa || {};
+  return Math.max(0, Number(m.freePlays) || 0);
+}
+
+function apaPlaysUsed() {
+  return Math.max(0, parseInt(getSetting('gn_apaPlays', '0'), 10) || 0);
+}
+
+function apaPlaysLeft() {
+  return Math.max(0, apaFreePlays() - apaPlaysUsed());
+}
+
+function markApaPlayed() {
+  setSetting('gn_apaPlays', String(apaPlaysUsed() + 1));
+  refreshHomeLocks();
+}
+
 function isModeUnlocked(mode) {
   const m = (UNLOCK_CONFIG.modes || {})[mode];
-  return isAllUnlocked() || !m || m.tier === 'free' || getUnlockedList().includes('mode::' + mode);
+  if (isAllUnlocked() || !m || m.tier === 'free' || getUnlockedList().includes('mode::' + mode)) return true;
+  if (mode === 'apa') return apaPlaysLeft() > 0;
+  return false;
 }
 
 function lockTag(mode, cat) {
@@ -508,7 +528,7 @@ let unlockCtx = null;
 function unlockInfo(ctx) {
   if (ctx.kind === 'mode') {
     const m = UNLOCK_CONFIG.modes[ctx.mode];
-    return { key: 'mode::' + ctx.mode, tier: m.tier, title: 'Apa Ndipati', points: m.points };
+    return { key: 'mode::' + ctx.mode, tier: m.tier, title: 'See Beauty', points: m.points, freePlays: m.freePlays || 0 };
   }
   const tier = tierOf(ctx.mode, ctx.cat);
   const price = UNLOCK_CONFIG[tier] || UNLOCK_CONFIG.premium;
@@ -548,7 +568,9 @@ function renderUnlockBody() {
   const enough = have >= info.points;
   const canBuy = typeof paymentsReady === 'function' && paymentsReady();
   const cheapest = passList()[0] || { kwacha: 500 };
+  const freeNote = (unlockCtx.kind === 'mode' && unlockCtx.mode === 'apa' && info.freePlays) ? `<p class=\"unlock-note\">Your ${info.freePlays} free plays are used. Unlock to keep playing.</p>` : '';
   document.getElementById('unlockBody').innerHTML = `
+    ${freeNote}
     <p class="unlock-or">EARN IT</p>
     <p class="unlock-price"><strong>${fmtNum(info.points)} points</strong></p>
     <div class="unlock-progress"><div style="width:${pct}%"></div></div>
@@ -676,11 +698,7 @@ function finishUnlock(ctx, info) {
   closeUnlock();
   showPointsToast('🔓 ' + info.title + ' unlocked!');
   refreshHomeLocks();
-  if (ctx.kind === 'mode') {
-    startApa();
-  } else {
-    showCategoryScreen(ctx.mode);
-  }
+  showCategoryScreen(ctx.mode);
 }
 
 function closeUnlock() {
@@ -732,7 +750,7 @@ function grantPaidUnlock(itemId) {
   playSuccess();
   vibrateSuccess();
   const label = itemId.indexOf('mode::') === 0
-    ? 'Apa Ndipati'
+    ? 'See Beauty'
     : itemId.split('::').slice(1).join('::');
   showPointsToast('🔓 ' + (label || 'Unlocked') + '!');
 }
@@ -800,8 +818,10 @@ const categoryMeta = {
   "Science & Nature": { icon: "🔬", sub: "Facts about our world" },
   "Pop Culture": { icon: "🎬", sub: "Movies, music & pop culture" },
   "General Knowledge": { icon: "📚", sub: "Books, words & general knowledge" },
-  "Famous Faces": { icon: "🌟", sub: "Icons everyone knows" },
+  "Famous Faces": { icon: "🧐🏾", sub: "Malawian icons & world legends" },
   "Landmarks": { icon: "🗽", sub: "Famous places to act out" },
+  "Apa Ndipati": { icon: "📍", sub: "Where in Malawi is this?" },
+  "Soccer Seasons": { icon: "⚽", sub: "Name the season from the jersey" },
   "Science in Action": { icon: "🧪", sub: "Processes & discoveries" },
   "World Class Athletes": { icon: "🏅", sub: "Sporting legends" },
   "Malawi Proverbs": { icon: "📜", sub: "Miyambi ya makolo" },
@@ -938,10 +958,19 @@ function showCategoryScreen(mode) {
     source = ndagiCategories;
     categories = orderedCategories(mode, source);
     title = 'Ndagi — Select Category';
+  } else if (mode === 'apa') {
+    source = (typeof getSeeBeautyCategories === 'function') ? getSeeBeautyCategories() : { 'Apa Ndipati': (typeof apaPlaces !== 'undefined' ? apaPlaces : []) };
+    categories = Object.keys(source);
+    title = 'See Beauty — Select Category';
   }
+
+  const freeTryNote = (mode === 'apa' && !isAllUnlocked() && apaPlaysLeft() > 0)
+    ? `<p class="deck-note">Free to try — ${apaPlaysLeft()} of ${apaFreePlays()} plays left</p>`
+    : '';
 
   screen.innerHTML = `
     <h2>${title}</h2>
+    ${freeTryNote}
     <div class="deck-carousel" id="deckCarousel">
       ${categories.map((cat, i) => {
         const isCustom = cat === 'Custom Charades';
@@ -1015,6 +1044,11 @@ function showCategoryScreen(mode) {
       }
       playClick();
       if (mode === 'charades' && cat === 'Custom Charades') { openCustomCharades(); return; }
+      // See Beauty is free for a handful of plays, then the whole mode locks.
+      if (mode === 'apa' && !isModeUnlocked('apa')) {
+        openUnlock({ kind: 'mode', mode: 'apa' });
+        return;
+      }
       if (!isUnlocked(mode, cat)) {
         openUnlock({ kind: 'category', mode, cat });
         return;
@@ -1023,6 +1057,7 @@ function showCategoryScreen(mode) {
       else if (mode === 'charades') { showScreen('charadesScreen'); startCharades(cat); }
       else if (mode === 'dares') { showScreen('daresScreen'); startDares(cat); }
       else if (mode === 'ndagi') { showScreen('ndagiScreen'); startNdagi(cat); }
+      else if (mode === 'apa') { startApa(cat); }
     });
   });
 
@@ -1824,6 +1859,7 @@ let apaScore = 0;
 let apaRound = 0;
 let apaCurrent = null;
 let apaLocked = false;
+let apaCategory = 'Apa Ndipati';
 
 function apaLabel(p) {
   return p.name + ' · ' + p.town;
@@ -1854,12 +1890,31 @@ function apaChoices(place) {
   return shuffleArray([correct, ...wrong]);
 }
 
-function startApa() {
-  apaPool = shuffleArray([...apaPlaces]).slice(0, Math.min(APA_ROUNDS, apaPlaces.length));
+function startApa(category) {
+  markApaPlayed();
+  const cat = category || 'Apa Ndipati';
+  const src = (typeof getSeeBeautyCategories === 'function') ? getSeeBeautyCategories() : { 'Apa Ndipati': (typeof apaPlaces !== 'undefined' ? apaPlaces : []) };
+  const items = Array.isArray(src[cat]) ? src[cat] : (typeof apaPlaces !== 'undefined' ? apaPlaces : []);
+  apaCategory = cat;
+  apaPool = shuffleArray([...items]).slice(0, Math.min(APA_ROUNDS, items.length));
   apaScore = 0;
   apaRound = 0;
   nextApa();
   showScreen('apaScreen');
+}
+
+// If a photo file is missing, show an honest placeholder instead of a broken image.
+function apaPhotoError(img) {
+  if (!img || img.dataset.failed) return;
+  img.dataset.failed = '1';
+  img.style.display = 'none';
+  const card = img.parentNode;
+  if (card && !card.querySelector('.apa-photo-missing')) {
+    const ph = document.createElement('div');
+    ph.className = 'apa-photo apa-photo-missing';
+    ph.textContent = '📷 Photo coming soon';
+    card.insertBefore(ph, img);
+  }
 }
 
 function nextApa() {
@@ -1880,13 +1935,15 @@ function renderApa() {
   const labels = apaChoices(apaCurrent);
   const correctLabel = apaLabel(apaCurrent);
 
+  const apaTitle = apaCategory === 'Famous Faces' ? '🧐🏾 Famous Faces' : (apaCategory === 'Soccer Seasons' ? '⚽ Soccer Seasons' : '📍 Apa Ndipati');
+  const apaPrompt = apaCategory === 'Famous Faces' ? 'Who is this?' : (apaCategory === 'Soccer Seasons' ? 'Which season is this jersey?' : 'Where is this?');
   screen.innerHTML = `
-    <h2>📍 Apa Ndipati</h2>
+    <h2>${apaTitle}</h2>
     <p class="score">Score: ${apaScore} | Photo ${apaRound + 1} of ${total}</p>
     <div class="game-card apa-card">
-      <img class="apa-photo" src="${apaCurrent.photo}" alt="Where is this?">
+      <img class="apa-photo" src="${apaCurrent.photo}" alt="${apaPrompt}" onerror="apaPhotoError(this)">
       <div class="apa-side">
-        <p class="question">Where is this?</p>
+        <p class="question">${apaPrompt}</p>
         <div class="options">
           ${labels.map((l, i) => `<button class="optionBtn" data-i="${i}">${l}</button>`).join('')}
         </div>
@@ -1916,9 +1973,14 @@ function renderApa() {
         if (typeof Celebrations !== 'undefined') Celebrations.wrong();
       }
       const reveal = document.getElementById('apaReveal');
+      const revealLine = apaCategory === 'Famous Faces'
+        ? `🌍 ${apaCurrent.name} — ${apaCurrent.town}`
+        : (apaCategory === 'Soccer Seasons'
+          ? `🏆 ${apaCurrent.town} — ${apaCurrent.name}`
+          : `📍 ${apaCurrent.name}, ${apaCurrent.town}`);
       reveal.innerHTML = `
         <p class="apa-verdict" style="color:${correct ? '#6FD38B' : '#FF8A80'}">${correct ? '✅ Correct!' : '❌ Not quite'}</p>
-        <p class="apa-town">📍 ${apaCurrent.name}, ${apaCurrent.town}</p>
+        <p class="apa-town">${revealLine}</p>
         ${apaCurrent.fact ? `<p class="apa-fact">${apaCurrent.fact}</p>` : ''}
         ${apaCurrent.credit ? `<p class="apa-credit">📷 ${apaCurrent.credit}</p>` : ''}
       `;
@@ -1947,17 +2009,35 @@ function endApa() {
   const total = apaPool.length;
   playSuccess();
   vibrateSuccess();
-  const msg = apaScore >= total * 0.8 ? 'You really know your Malawi! ✨'
-    : apaScore >= total * 0.5 ? 'Good going — keep exploring!'
-    : 'Plenty more of the Warm Heart of Africa to discover!';
+  let endTitle;
+  let msg;
+  if (apaCategory === 'Famous Faces') {
+    endTitle = 'Famous Faces Complete!';
+    msg = apaScore >= total * 0.8 ? 'Sharp eye — you really know your icons! ✨'
+      : apaScore >= total * 0.5 ? 'Good going — keep exploring!'
+      : 'Plenty more famous faces to discover!';
+  } else if (apaCategory === 'Soccer Seasons') {
+    endTitle = 'Soccer Seasons Complete!';
+    msg = apaScore >= total * 0.8 ? 'You know your kits! ⚽'
+      : apaScore >= total * 0.5 ? 'Good going — keep exploring!'
+      : 'Plenty more seasons to discover!';
+  } else {
+    endTitle = 'Apa Ndipati Complete!';
+    msg = apaScore >= total * 0.8 ? 'You really know your Malawi! ✨'
+      : apaScore >= total * 0.5 ? 'Good going — keep exploring!'
+      : 'Plenty more of the Warm Heart of Africa to discover!';
+  }
   screen.innerHTML = `
-    <h2>Apa Ndipati Complete!</h2>
+    <h2>${endTitle}</h2>
     <p class="score">Final Score: ${apaScore} / ${total}</p>
     <p class="apa-msg">${msg}</p>
     <button id="playAgainApaBtn">Play Again</button>
     <button class="backBtn">Back to Home</button>
   `;
-  document.getElementById('playAgainApaBtn').addEventListener('click', () => startApa());
+  document.getElementById('playAgainApaBtn').addEventListener('click', () => {
+    if (!isModeUnlocked('apa')) { openUnlock({ kind: 'mode', mode: 'apa' }); return; }
+    startApa(apaCategory);
+  });
   screen.querySelector('.backBtn').addEventListener('click', () => {
     screenHistory = ['homeScreen'];
     showScreen('homeScreen', true);
