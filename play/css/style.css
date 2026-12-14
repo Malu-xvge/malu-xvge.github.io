@@ -293,8 +293,8 @@ button:disabled { opacity: 0.7; }
   margin-bottom: 0.2rem;
 }
 .deck-icon { font-size: 1.5rem; }
-.deck-title { position: relative; font-weight: 800; font-size: 0.85rem; text-align: center; color: var(--gold-bright); text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9); }
-.deck-sub { position: relative; font-size: 0.8rem; font-weight: 600; opacity: 1; text-align: center; color: #F6EBD0; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95), 0 0 10px rgba(0, 0, 0, 0.75); }
+.deck-title { position: relative; font-weight: 800; font-size: 0.85rem; text-align: center; color: var(--gold-bright); text-shadow: none; }
+.deck-sub { position: relative; font-size: 0.8rem; font-weight: 600; opacity: 1; text-align: center; color: #F6EBD0; text-shadow: none; }
 
 /* Category tiles: a different crop of the wallpaper textile under each colour tint */
 .cat-deck-1, .cat-deck-2, .cat-deck-3, .cat-deck-4, .cat-deck-5, .cat-deck-6, .cat-deck-7 {
@@ -561,15 +561,16 @@ button:disabled { opacity: 0.7; }
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: calc(var(--sw) * 0.11);
+  font-size: calc(var(--sw) * 0.1);
   line-height: 1;
-  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.35));
+  filter: none;
 }
 .home-tiles .deck-title {
   color: #fff;
-  font-size: calc(var(--sw) * 0.031);
-  line-height: 1.1;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  font-size: calc(var(--sw) * 0.033);
+  line-height: 1.15;
+  font-weight: 800;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
 }
 
 /* Home tile jewel colours */

@@ -25,7 +25,7 @@ const APPS = [
     minAndroid: '7.0',
     price: 'Free',
     apk: 'https://github.com/Malu-xvge/malu-xvge.github.io/releases/download/gamenight-1.5.7/GameNight-1.5.7.apk',
-    sha256: '14FA227AA30463695AE096ACE7106A44833BFD4EE5A0BAAA4DC055F41E93D4D1',
+    sha256: '50D96853DF3053FB544B0C7B3E9CE96BA286AE163D116604E742FF294843775D',
 
     // The APK is attached to a GitHub release, so the download count comes
     // straight from GitHub. All releases with this prefix are added together,
