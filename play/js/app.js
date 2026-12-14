@@ -383,9 +383,9 @@ function setPoints(n) {
 }
 
 function addPoints(n, quiet) {
-  if (!n || n <= 0) return;
+  if (!n) return;
   setPoints(getPoints() + n);
-  if (!quiet) showPointsToast('+' + n + ' ⭐');
+  if (!quiet) showPointsToast((n > 0 ? '+' : '') + n + ' ⭐');
 }
 
 function awardPoints(mode, quiet) {
@@ -818,7 +818,7 @@ const categoryMeta = {
   "Science & Nature": { icon: "🔬", sub: "Facts about our world" },
   "Pop Culture": { icon: "🎬", sub: "Movies, music & pop culture" },
   "General Knowledge": { icon: "📚", sub: "Books, words & general knowledge" },
-  "Famous Faces": { icon: "🧐🏾", sub: "Malawian icons & world legends" },
+  "Famous Faces": { icon: "🤓", sub: "Malawian icons & world legends" },
   "Landmarks": { icon: "🗽", sub: "Famous places to act out" },
   "Apa Ndipati": { icon: "📍", sub: "Where in Malawi is this?" },
   "Soccer Seasons": { icon: "⚽", sub: "Name the season from the jersey" },
@@ -978,7 +978,7 @@ function showCategoryScreen(mode) {
           ? { sub: customSub() }
           : getCategoryMeta(cat, source && Array.isArray(source[cat]) ? source[cat].length : 0);
         const locked = !isCustom && !isUnlocked(mode, cat);
-        const featured = mode === 'ndagi' && i === 0;
+        const featured = false;
         return `
           <div class="deck-card carousel-card cat-deck-${(i % 7) + 1}${locked ? ' locked' : ''}${featured ? ' deck-featured' : ''}${isCustom ? ' deck-custom' : ''}" data-cat="${cat}">
             <span class="deck-art" style="background-image:url('${cardArt(mode, cat)}')">
@@ -1860,9 +1860,11 @@ let apaRound = 0;
 let apaCurrent = null;
 let apaLocked = false;
 let apaCategory = 'Apa Ndipati';
+let apaBonusAnswered = false;
+let apaBonusScore = 0;
 
 function apaLabel(p) {
-  return p.name + ' · ' + p.town;
+  return p.answer || (p.name + ' · ' + p.town);
 }
 
 // 4 choices as text labels: the right place plus 3 look-alike decoys written for that photo
@@ -1898,6 +1900,7 @@ function startApa(category) {
   apaCategory = cat;
   apaPool = shuffleArray([...items]).slice(0, Math.min(APA_ROUNDS, items.length));
   apaScore = 0;
+  apaBonusScore = 0;
   apaRound = 0;
   nextApa();
   showScreen('apaScreen');
@@ -1934,9 +1937,15 @@ function renderApa() {
   const total = apaPool.length;
   const labels = apaChoices(apaCurrent);
   const correctLabel = apaLabel(apaCurrent);
+  const isJersey = apaCategory === 'Soccer Seasons';
+  const showBonus = isJersey && !!apaCurrent.season;
+  apaBonusAnswered = false;
+  const bonusLabels = showBonus
+    ? shuffleArray([apaCurrent.season, ...apaCurrent.seasonDecoys.filter(x => x && x !== apaCurrent.season)]).slice(0, 4)
+    : [];
 
-  const apaTitle = apaCategory === 'Famous Faces' ? '🧐🏾 Famous Faces' : (apaCategory === 'Soccer Seasons' ? '⚽ Soccer Seasons' : '📍 Apa Ndipati');
-  const apaPrompt = apaCategory === 'Famous Faces' ? 'Who is this?' : (apaCategory === 'Soccer Seasons' ? 'Which season is this jersey?' : 'Where is this?');
+  const apaTitle = apaCategory === 'Famous Faces' ? '🤓 Famous Faces' : (isJersey ? '⚽ Soccer Seasons' : '📍 Apa Ndipati');
+  const apaPrompt = apaCategory === 'Famous Faces' ? 'Who is this?' : (isJersey ? 'Which team is this jersey?' : 'Where is this?');
   screen.innerHTML = `
     <h2>${apaTitle}</h2>
     <p class="score">Score: ${apaScore} | Photo ${apaRound + 1} of ${total}</p>
@@ -1975,17 +1984,42 @@ function renderApa() {
       const reveal = document.getElementById('apaReveal');
       const revealLine = apaCategory === 'Famous Faces'
         ? `🌍 ${apaCurrent.name} — ${apaCurrent.town}`
-        : (apaCategory === 'Soccer Seasons'
-          ? `🏆 ${apaCurrent.town} — ${apaCurrent.name}`
+        : (isJersey
+          ? `🏆 ${apaCurrent.name} — ${apaCurrent.season ? apaCurrent.season + ' ' : ''}${apaCurrent.kind ? apaCurrent.kind.toLowerCase() + ' ' : ''}jersey`
           : `📍 ${apaCurrent.name}, ${apaCurrent.town}`);
       reveal.innerHTML = `
         <p class="apa-verdict" style="color:${correct ? '#6FD38B' : '#FF8A80'}">${correct ? '✅ Correct!' : '❌ Not quite'}</p>
         <p class="apa-town">${revealLine}</p>
         ${apaCurrent.fact ? `<p class="apa-fact">${apaCurrent.fact}</p>` : ''}
+        ${showBonus ? `
+          <div class="apa-bonus">
+            <p class="question">Bonus: which season is this jersey?</p>
+            <div class="options">
+              ${bonusLabels.map((l, j) => `<button class="optionBtn bonusBtn" data-j="${j}">${l}</button>`).join('')}
+            </div>
+            <p class="apa-bonus-result" id="apaBonusResult" style="display:none;"></p>
+          </div>` : ''}
         ${apaCurrent.credit ? `<p class="apa-credit">📷 ${apaCurrent.credit}</p>` : ''}
       `;
       reveal.style.display = 'block';
       document.getElementById('apaNextBtn').style.display = 'inline-block';
+      reveal.querySelectorAll('.bonusBtn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (apaBonusAnswered) return;
+          apaBonusAnswered = true;
+          const idx = Number(btn.dataset.j);
+          const right = bonusLabels[idx] === apaCurrent.season;
+          apaBonusScore += right ? 1 : -1;
+          addPoints(right ? 1 : -1);
+          reveal.querySelectorAll('.bonusBtn').forEach(b => { b.disabled = true; });
+          const br = document.getElementById('apaBonusResult');
+          if (br) {
+            br.style.display = 'block';
+            br.textContent = right ? '✅ Exact season! +1 ⭐ bonus' : `❌ It was ${apaCurrent.season}. −1 ⭐`;
+            br.style.color = right ? '#6FD38B' : '#FF8A80';
+          }
+        });
+      });
       setTimeout(() => {
         const nb = document.getElementById('apaNextBtn');
         if (nb) nb.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2029,7 +2063,7 @@ function endApa() {
   }
   screen.innerHTML = `
     <h2>${endTitle}</h2>
-    <p class="score">Final Score: ${apaScore} / ${total}</p>
+    <p class="score">Final Score: ${apaScore} / ${total}${apaCategory === 'Soccer Seasons' ? ` | Season bonus: ${apaBonusScore >= 0 ? '+' : ''}${apaBonusScore} ⭐` : ''}</p>
     <p class="apa-msg">${msg}</p>
     <button id="playAgainApaBtn">Play Again</button>
     <button class="backBtn">Back to Home</button>

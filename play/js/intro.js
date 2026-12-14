@@ -208,12 +208,12 @@ document.getElementById('musicToggleBtn').addEventListener('click', () => {
 /* ---------------------------------------------------------------- launch intro */
 const INTRO_IMAGES = {
   splash: 'assets/img/intro/intro-splash.jpg',
-  welcome: 'assets/img/intro/introwelcome.jpg',
-  modes: 'assets/img/intro/intromodes.jpg',
-  points: 'assets/img/intro/intropoints.jpg',
-  help: 'assets/img/intro/introhelp.jpg',
-  play: 'assets/img/intro/introplay.jpg',
-  custom: 'assets/img/intro/introcustom.jpg'
+  welcome: 'assets/img/intro/intro-welcome.jpg',
+  modes: 'assets/img/intro/intro-modes.jpg',
+  points: 'assets/img/intro/intro-points.jpg',
+  help: 'assets/img/intro/intro-help.jpg',
+  play: 'assets/img/intro/intro-play.jpg',
+  custom: 'assets/img/intro/intro-custom.jpg'
 };
 
 const INTRO_SLIDES = [

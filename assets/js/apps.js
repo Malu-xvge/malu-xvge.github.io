@@ -18,14 +18,14 @@ const APPS = [
     status: 'available',
     featured: true,
 
-    version: '1.5.6',
-    versionCode: 18,
-    released: '13 Dec 2026',
-    size: '36.6 MB',
+    version: '1.5.7',
+    versionCode: 19,
+    released: '14 Dec 2026',
+    size: '34.8 MB',
     minAndroid: '7.0',
     price: 'Free',
-    apk: 'https://github.com/Malu-xvge/malu-xvge.github.io/releases/download/gamenight-1.5.6/GameNight-1.5.6.apk',
-    sha256: '8D4908C3A24FB630BB98A40947ACAE334E14DC64A65D1B02BEE637FEA10408EC',
+    apk: 'https://github.com/Malu-xvge/malu-xvge.github.io/releases/download/gamenight-1.5.7/GameNight-1.5.7.apk',
+    sha256: '14FA227AA30463695AE096ACE7106A44833BFD4EE5A0BAAA4DC055F41E93D4D1',
 
     // The APK is attached to a GitHub release, so the download count comes
     // straight from GitHub. All releases with this prefix are added together,
