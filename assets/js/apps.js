@@ -49,16 +49,16 @@ const APPS = [
       'GameNight is a pack of six games for a group with one phone: Trivia, Charades, Dares, Quick Challenge, Ndagi and See Beauty.',
       'It works completely offline. Trivia covers Malawian and world topics, Ndagi is built on Malawian proverbs and riddles, and Charades and Dares are written for a Malawian crowd rather than translated from somewhere else.',
       'See Beauty shows a place, a famous face or a footballer and asks you to name it: Malawian landmarks, world figures, and the season behind a classic jersey. It is free to try for five plays, then opens with points or a pass.',
-      'Games run for a fixed number of rounds so nobody is stuck holding the phone all night. Every right answer is worth exactly 1 point, and points open up the locked categories for good.',
+      'Games run for a fixed number of rounds so nobody is stuck holding the phone all night. Every correct answer is worth 1 point; an exact jersey-season guess adds 1 or loses 1. Points open locked categories for one month.',
       'Cash is sold as a pass, never as a subscription: a day is MK 500, thirty days MK 2,000, ninety days MK 5,000, and MK 10,000 buys it for life. A pass opens everything until it ends, and it never renews by itself.'
     ],
 
     highlights: [
-      { t: 'One point per answer', d: 'Every correct answer is worth exactly 1 point. Charades and Dares are for laughs, not points.' },
+      { t: 'One point per answer', d: 'Every correct answer is worth 1 point; exact jersey-season guesses give a +1/-1 bonus. Charades and Dares are for laughs, not points.' },
       { t: 'Places, faces, jerseys', d: 'See Beauty shows Malawian places, famous faces and classic football shirts, and asks you to name each one.' },
       { t: 'Play with no internet', d: 'Games, questions and timers are all on the phone. Only buying a pass needs a connection.' },
       { t: 'Built for Malawian nights', d: 'Chichewa proverbs, Malawian trivia, and dares that make sense here.' },
-      { t: 'Pay for as long as you need', d: 'A day is MK 500, a month is MK 2,000 and three months are MK 5,000. Lifetime is MK 10,000. Points still open categories for good, free.' }
+      { t: 'Pay for as long as you need', d: 'A day is MK 500, a month is MK 2,000 and three months are MK 5,000. Lifetime is MK 10,000. Points still open categories for one month, free.' }
     ],
 
     modes: ['Trivia', 'Charades', 'Dares', 'Quick Challenge', 'Ndagi', 'See Beauty'],
